@@ -101,6 +101,7 @@ p{margin:0}a{color:inherit}button,input,select{font:inherit;color:inherit}
 
 /* dates: the sun's road */
 .dates{background:linear-gradient(225deg,var(--sun1),#ee8a07 45%,var(--sun2));padding-block:clamp(56px,8vw,120px);position:relative;overflow:hidden}
+.doc{margin-top:26px}.doc .hint{margin:4px 0 12px}.pickdoc{position:relative;display:flex;align-items:center;gap:16px;padding:12px 14px;border:1.5px dashed #8d9470;border-radius:16px}.pickdoc .btn{pointer-events:none;flex:none}.pickdoc .meta{overflow-wrap:anywhere;font-size:16px;min-width:0}.pickdoc.has{border-style:solid;border-color:var(--leaf)}.pickdoc input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}.pickdoc:focus-within{outline:3px solid var(--sun2);outline-offset:3px}
 .opt.off{opacity:.45;pointer-events:none}
 .road{position:relative;margin-top:clamp(20px,3vw,40px)}
 .road>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
@@ -296,7 +297,9 @@ fieldset+fieldset{margin-top:34px;padding-top:30px}.pick{gap:12px}.pick>.opt>spa
       <div class="f"><label for="major">التخصص</label><input id="major" name="major" maxlength="100"><div class="err"></div></div>
       <div class="f"><label for="city">المدينة</label><input id="city" name="city" maxlength="60"><div class="err"></div></div>
       <div class="f" role="radiogroup" aria-labelledby="secl"><div class="lab" id="secl">الشقّ</div><div class="pill"><label class="opt"><input type="radio" name="section" value="m"><span>ذكور</span></label><label class="opt"><input type="radio" name="section" value="f"><span>إناث</span></label></div><div class="err" id="e-section"></div></div>
-    </div></fieldset>
+    </div>
+      <div class="doc" id="doc"><div class="lab" id="docl">وثيقة تثبت أنك طالب(ة)</div><p class="hint" id="doch">شهادة مدرسية أو بطاقة الطالب لهذه السنة، صورة واضحة أو ملف PDF. يطّلع عليها المنظمون فقط.</p><div class="pickdoc"><span class="btn" aria-hidden="true">اختر الوثيقة</span><span class="meta">لم تُختر أي وثيقة</span><input type="file" id="proof" accept="image/*,application/pdf" aria-labelledby="docl" aria-describedby="doch"></div><div class="err" id="e-proof"></div></div>
+    </fieldset>
     <fieldset><legend>الفرع</legend>
       <p class="hint">اختر فرعًا واحدًا، ولا يمكن الجمع بين الفرعين.</p>
       <div class="pick" role="radiogroup" aria-label="الفرع"><label class="opt"><input type="radio" name="branch" value="tajwid"><span><b>التجويد</b>تلاوة مجوّدة، ولا يُشترط الحفظ</span></label><label class="opt"><input type="radio" name="branch" value="hifz"><span><b>الحفظ</b>سورتا يوسف والكهف، مع المفردات</span></label></div>
@@ -310,7 +313,7 @@ fieldset+fieldset{margin-top:34px;padding-top:30px}.pick{gap:12px}.pick>.opt>spa
         <div class="vid" data-b="hifz"><h4>فيديو الحفظ</h4><div class="fan"><canvas aria-hidden="true"></canvas><div class="n">0:00</div></div><span class="btn" aria-hidden="true">اختر الفيديو</span><div class="meta">4 دقائق و500 ميغابايت على الأكثر</div><input type="file" accept="video/*" aria-label="فيديو الحفظ"><div class="err"></div></div>
       </div>
       <label class="ck"><input type="checkbox" id="elig"><span>أنا طالب(ة) في سلك المهندسين أو في تخصص علمي، ولست في تخصص شرعي أو قرآني.</span></label>
-      <label class="ck"><input type="checkbox" id="cons"><span>أوافق على أن يطّلع أعضاء لجنة التحكيم والمنظمون على معلوماتي وعلى الفيديو لغرض المسابقة فقط، دون نشره.</span></label>
+      <label class="ck"><input type="checkbox" id="cons"><span>أوافق على أن يطّلع أعضاء لجنة التحكيم والمنظمون على معلوماتي وعلى الفيديو لغرض المسابقة فقط، دون نشره. أما وثيقة الدراسة فللمنظمين وحدهم.</span></label>
       <div class="err" id="e-ck"></div>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="send"><button class="btn" id="go">إرسال المشاركة</button><div class="err" id="e-all" role="alert"></div></div>
@@ -454,7 +457,7 @@ const showState = () => {
 class Stop extends Error {}
 const api = (fn, body) => new Promise((ok, no) => {
   const lost = () => no(new Error('تعذر الاتصال. أعد المحاولة.')), got = (d) => (d.error ? no(d.stop ? new Stop(d.error) : new Error(d.error)) : ok(d));
-  setTimeout(lost, 45000);
+  setTimeout(lost, fn === 'register' ? 150000 : 45000);
   if (GAS) google.script.run.withSuccessHandler(got).withFailureHandler(lost)[fn](body);
   else fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn, body }) }).then((r) => r.json()).then(got, lost);
 });
@@ -484,6 +487,25 @@ $$('.vid').forEach((v) => {
     p.onerror = () => { d.lit = 1; $('.n', v).textContent = '✓'; };
   });
 });
+/* proof of studies: a photo is made light here, a PDF goes as it is */
+let proof = null, proofBusy = null;
+const b64 = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
+const light = async (f) => {
+  const u = URL.createObjectURL(f), im = new Image(); im.src = u;
+  try { await im.decode(); } finally { URL.revokeObjectURL(u); }
+  const k = Math.min(1, 1800 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+  return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('image'))), 'image/jpeg', .85));
+};
+const showDoc = (name, bad = '') => { const w = $('.pickdoc'); w.classList.toggle('has', !!name); $('.meta', w).textContent = name || 'لم تُختر أي وثيقة'; $('.btn', w).textContent = name ? 'تغيير الوثيقة' : 'اختر الوثيقة'; $('#e-proof').textContent = bad; };
+$('#proof').addEventListener('change', (e) => {
+  const f = e.target.files[0]; if (!f) return; proof = null;
+  const pdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+  if (pdf && f.size > 3 * 1048576) return showDoc('', 'ملف PDF أكبر من 3 ميغابايت. صوّر الوثيقة بهاتفك بدلًا منه.');
+  showDoc(f.name);
+  const mine = proofBusy = (async () => { const blob = pdf ? f : await light(f); return { type: pdf ? 'application/pdf' : 'image/jpeg', data: await b64(blob) }; })();
+  mine.then((r) => { if (proofBusy === mine) proof = r; }, () => { if (proofBusy === mine) showDoc('', 'تعذر فتح هذه الصورة. جرّب صورة JPG أو ملف PDF.'); });
+});
 const sync = () => { const p = picked(); $$('.vid').forEach((v) => v.classList.toggle('on', p.includes(v.dataset.b))); $('#novid').hidden = !!p.length; $('#surah').classList.toggle('on', p.includes('hifz')); };
 form.addEventListener('change', sync); sync();
 const mark = (n, m) => { const i = F[n], w = i.closest('.f'); $('.err', w).textContent = m; w.classList.toggle('bad', !!m); i.setAttribute('aria-invalid', !!m); return !m; };
@@ -493,10 +515,10 @@ const check = () => {
   rule('name', v('name').length < 5, 'اكتب اسمك الكامل.'); rule('age', !(+v('age') >= 15 && +v('age') <= 60), 'اكتب سنّك بالأرقام.');
   rule('phone', digits.length < 9 || digits.length > 15, 'اكتب رقمًا صحيحًا، مثل 0612345678.'); rule('email', !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('email')), 'تأكد من البريد الإلكتروني.');
   rule('school', v('school').length < 2, 'اكتب اسم مدرستك أو كليتك.'); rule('major', v('major').length < 2, 'اكتب تخصصك.'); rule('city', v('city').length < 2, 'اكتب مدينتك.');
-  no('#e-section', F.section.value ? '' : 'اختر الشقّ.'); no('#e-branch', p.length ? '' : 'اختر فرعًا واحدًا.');
+  no('#e-section', F.section.value ? '' : 'اختر الشقّ.'); if (!proof) no('#e-proof', $('#e-proof').textContent || 'أضف شهادة مدرسية أو بطاقة الطالب.'); no('#e-branch', p.length ? '' : 'اختر فرعًا واحدًا.');
   no('#e-surah', p.includes('hifz') && !F.surah.value ? 'اختر سورة واحدة.' : ''); no('#e-ck', $('#elig').checked && $('#cons').checked ? '' : 'يجب الموافقة على النقطتين للمشاركة.');
   p.forEach((b) => { if (!files[b]) { const e = $(`.vid[data-b=${b}] .err`); if (!e.textContent) e.textContent = 'أضف الفيديو.'; ok = false; } });
-  if (!ok) { const e = $$('.err', form).find((x) => x.textContent); e?.closest('.f,.vid,fieldset')?.scrollIntoView({ block: 'center' }); }
+  if (!ok) { const e = $$('.err', form).find((x) => x.textContent); e?.closest('.f,.vid,.doc,fieldset')?.scrollIntoView({ block: 'center' }); }
   return ok;
 };
 
@@ -534,20 +556,20 @@ const send = async () => {
     const total = p.reduce((s, b) => s + (files[b]?.file.size || 0), 0); let before = 0, ref, mail = '';
     if (DEMO) { tell('معاينة: هكذا يظهر الرفع', 'لا يُرسل أي شيء من هذه الصفحة.'); await wait(700); const s = performance.now(); for (let k = 0; k < 1;) { k = Math.min(1, (performance.now() - s) / 7000); pct(k); await wait(40); } ref = 'M27-A7K2QX'; }
     else {
-      if (!job) { const v = (n) => F[n].value.trim(); job = { done: {}, ...await api('register', { name: v('name'), age: +v('age'), phone: v('phone'), email: v('email'), school: v('school'), major: v('major'), city: v('city'), section: F.section.value, surah: p.includes('hifz') ? F.surah.value : '', consent: true, website: F.website.value, code: testCode, origin: location.origin, files: p.map((b) => ({ branch: b, type: files[b].type, size: files[b].file.size, filename: files[b].file.name })) }) }; }
+      if (!job) { const v = (n) => F[n].value.trim(); job = { done: {}, ...await api('register', { name: v('name'), age: +v('age'), phone: v('phone'), email: v('email'), school: v('school'), major: v('major'), city: v('city'), section: F.section.value, surah: p.includes('hifz') ? F.surah.value : '', consent: true, proof, website: F.website.value, code: testCode, origin: location.origin, files: p.map((b) => ({ branch: b, type: files[b].type, size: files[b].file.size, filename: files[b].file.name })) }) }; }
       for (const b of p) { const f = files[b].file; if (!job.done[b]) { await upload(job.sessions[b], f, (n) => pct((before + n) / total)); mail = (await api('finish', { ref: job.ref, branch: b, session: job.sessions[b], size: f.size })).mail || ''; job.done[b] = true; } before += f.size; pct(before / total); }
       ref = job.ref; job = null;
     }
     pct(1); await wait(700); up.classList.add('ok'); upSvg.classList.remove('bare'); $('#pc').textContent = '✓'; $('#ref').textContent = ref;
     tell(DEMO ? 'معاينة: هكذا يظهر النجاح' : trial ? 'نجحت التجربة، وصل الفيديو كاملًا' : 'وصلت مشاركتك كاملة', (mail === 'sent' ? 'أرسلنا تأكيدًا إلى بريدك، وقد تجده في الرسائل غير المرغوبة. ' : mail ? 'ستصلك رسالة تأكيد على بريدك. ' : '') + (trial ? 'هذه تجربة فقط. للمشاركة الرسمية سجّل ابتداءً من الجمعة 1 يناير.' : 'هذا رقم مشاركتك، احتفظ به. ' + (p.includes('hifz') ? 'من يجتاز الفرز الأول نراسله لاختبار مباشر عبر الإنترنت بين 17 و21 يناير. ' : '') + 'يُعلن المتأهلون إلى النهائي يوم الخميس 28 يناير.'));
     acts(['نسخ الرقم', (e) => navigator.clipboard?.writeText(ref).then(() => { e.target.textContent = 'نُسخ الرقم'; }, () => {})], ['إغلاق', shut]);
-    if (!DEMO) { form.reset(); for (const b in files) delete files[b]; sync(); }
+    if (!DEMO) { form.reset(); for (const b in files) delete files[b]; proof = proofBusy = null; showDoc(''); sync(); }
   } catch (e) {
     if (e instanceof Stop) { job = null; shut(); $('#e-all').textContent = e.message; }
     else { tell('توقف الرفع', e.message + ' لم يضع ما رُفع.'); acts(['متابعة الرفع', send], ['رجوع', shut]); }
   } finally { removeEventListener('beforeunload', warn); lock?.release(); }
 };
-form.addEventListener('submit', (e) => { e.preventDefault(); $('#e-all').textContent = ''; if (DEMO || check()) send(); });
+form.addEventListener('submit', (e) => { e.preventDefault(); $('#e-all').textContent = ''; const go = () => { if (DEMO || check()) send(); }; proofBusy ? proofBusy.then(go, go) : go(); });
 form.addEventListener('input', (e) => { const w = e.target.closest('.f'); if (w?.classList.contains('bad')) { w.classList.remove('bad'); $('.err', w).textContent = ''; } });
 if (DEMO) { const d = document.createElement('div'); d.className = 'demo'; d.textContent = 'معاينة للتصميم: اضغط «إرسال المشاركة» لترى حركة الرفع. لا يُرسل أي شيء.'; document.body.prepend(d); }
 showState(); requestAnimationFrame(tick);
