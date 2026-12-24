@@ -273,7 +273,7 @@ fieldset+fieldset{margin-top:34px;padding-top:30px}.pick{gap:12px}.pick>.opt>spa
 <section class="dates" id="dates"><div class="wrap">
   <h2 class="rv">المواعيد</h2>
   <div class="road" id="road"><svg aria-hidden="true"><path fill="none" stroke="#12100b" stroke-width="3"/><g id="now"><circle r="30" fill="#fff" opacity=".35"/><circle r="17" fill="#fff"/></g></svg>
-  <ol><li data-t="2026-12-28"><i></i><span>الاثنين</span><time>28 دجنبر</time><p>يفتح التسجيل ورفع الفيديو</p></li>
+  <ol><li data-t="2027-01-01"><i></i><span>الجمعة</span><time>1 يناير</time><p>يفتح التسجيل ورفع الفيديو</p></li>
     <li data-t="2027-01-14"><i></i><span>الخميس</span><time>14 يناير</time><p>آخر أجل للتسجيل، وتبدأ اللجنة الفرز</p></li>
     <li data-t="2027-01-23"><i></i><span>السبت</span><time>23 يناير</time><p>إعلان المتأهلين في الفرعين</p></li>
     <li data-t="2027-01-30"><i></i><span>السبت</span><time>30 يناير</time><p>اليوم النهائي بمدرج ENSIAS: اختبار الحفظ والمفردات، ثم نهائي الفرعين</p></li></ol></div>
@@ -340,7 +340,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const API_URL = 'https://script.google.com/macros/s/AKfycbxW6eH3snFtz9Clv1Cp46Kd2lc1G1a24nZB7zJgucKap3Ci6tm-QVCk2dB_X0QHyug/exec';                       // set only when the page is hosted outside Apps Script
 const GAS = !!(self.google && google.script && google.script.run), DEMO = !GAS && !API_URL;
-const OPEN = new Date('2026-12-28T00:00:00Z'), CLOSE = new Date('2027-01-14T23:59:59Z');
+const OPEN = new Date('2027-01-01T00:00:00Z'), CLOSE = new Date('2027-01-14T23:59:59Z');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 document.documentElement.classList.add('js');
 
@@ -441,9 +441,9 @@ const showState = () => {
   const n = Date.now(), days = Math.ceil((OPEN - n) / 864e5);
   if (!DEMO && state !== 'open') state = n < OPEN ? 'soon' : n > CLOSE ? 'closed' : 'open';
   trial = trial && n < OPEN;
-  const txt = trial ? 'نسخة للتجربة. التسجيل الرسمي يفتح الاثنين 28 دجنبر' : n < OPEN ? `يفتح التسجيل يوم الاثنين 28 دجنبر${days > 1 ? (days === 2 ? '، بعد يومين' : days < 11 ? `، بعد ${days} أيام` : `، بعد ${days} يومًا`) : '، غدًا إن شاء الله'}` : n > CLOSE ? 'انتهى التسجيل' : 'التسجيل مفتوح إلى الخميس 14 يناير';
+  const txt = trial ? 'نسخة للتجربة. التسجيل الرسمي يفتح الجمعة 1 يناير' : n < OPEN ? `يفتح التسجيل يوم الجمعة 1 يناير${days > 1 ? (days === 2 ? '، بعد يومين' : days < 11 ? `، بعد ${days} أيام` : `، بعد ${days} يومًا`) : '، غدًا إن شاء الله'}` : n > CLOSE ? 'انتهى التسجيل' : 'التسجيل مفتوح إلى الخميس 14 يناير';
   $$('[data-when]').forEach((e) => { e.textContent = txt; });
-  const go = $('#go'), shut = !DEMO && state !== 'open'; go.disabled = shut; go.textContent = shut ? (state === 'soon' ? 'يفتح التسجيل يوم 28 دجنبر' : 'انتهى التسجيل') : 'إرسال المشاركة';
+  const go = $('#go'), shut = !DEMO && state !== 'open'; go.disabled = shut; go.textContent = shut ? (state === 'soon' ? 'يفتح التسجيل يوم 1 يناير' : 'انتهى التسجيل') : 'إرسال المشاركة';
 };
 
 /* ---------- server ---------- */
@@ -535,7 +535,7 @@ const send = async () => {
       ref = job.ref; job = null;
     }
     pct(1); await wait(700); up.classList.add('ok'); upSvg.classList.remove('bare'); $('#pc').textContent = '✓'; $('#ref').textContent = ref;
-    tell(DEMO ? 'معاينة: هكذا يظهر النجاح' : trial ? 'نجحت التجربة، وصل الفيديو كاملًا' : 'وصلت مشاركتك كاملة', (mail === 'sent' ? 'أرسلنا تأكيدًا إلى بريدك، وقد تجده في الرسائل غير المرغوبة. ' : mail ? 'ستصلك رسالة تأكيد على بريدك. ' : '') + (trial ? 'هذه تجربة فقط. للمشاركة الرسمية سجّل ابتداءً من الاثنين 28 دجنبر.' : 'هذا رقم مشاركتك، احتفظ به. تُعلن أسماء المتأهلين يوم السبت 23 يناير.'));
+    tell(DEMO ? 'معاينة: هكذا يظهر النجاح' : trial ? 'نجحت التجربة، وصل الفيديو كاملًا' : 'وصلت مشاركتك كاملة', (mail === 'sent' ? 'أرسلنا تأكيدًا إلى بريدك، وقد تجده في الرسائل غير المرغوبة. ' : mail ? 'ستصلك رسالة تأكيد على بريدك. ' : '') + (trial ? 'هذه تجربة فقط. للمشاركة الرسمية سجّل ابتداءً من الجمعة 1 يناير.' : 'هذا رقم مشاركتك، احتفظ به. تُعلن أسماء المتأهلين يوم السبت 23 يناير.'));
     acts(['نسخ الرقم', (e) => navigator.clipboard?.writeText(ref).then(() => { e.target.textContent = 'نُسخ الرقم'; }, () => {})], ['إغلاق', shut]);
     if (!DEMO) { form.reset(); for (const b in files) delete files[b]; sync(); }
   } catch (e) {
