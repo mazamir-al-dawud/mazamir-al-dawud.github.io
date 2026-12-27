@@ -270,7 +270,7 @@ fieldset+fieldset{margin-top:34px;padding-top:30px}.pick{gap:12px}.pick>.opt>spa
     <div class="arches"><figure><svg viewBox="0 0 300 400" role="img" aria-label="رسم لأحد عشر كوكبًا والشمس والقمر"><use href="#yusuf"/></svg><figcaption>يوسف</figcaption></figure><figure><svg viewBox="0 0 300 400" role="img" aria-label="رسم لكهف يدخله ضوء الشمس"><use href="#kahf"/></svg><figcaption>الكهف</figcaption></figure></div>
     <ol class="lv"><li>فيديو غيبًا لا يتجاوز 4 دقائق، قبل نهاية يوم 15 يناير</li><li>اختبار مباشر عبر الإنترنت مع اللجنة في الحفظ والمفردات</li><li>النهائي بالمدرسة</li></ol></article>
 </section>
-<div class="both"><div class="wrap">لكل مشارك فرع واحد: التجويد أو الحفظ. وفي كل فرع شقّ للذكور وشقّ للإناث.</div></div>
+<div class="both"><div class="wrap">مسابقة خاصة بطلبة العلوم: تتنافس مع طلبة مثلك، لا مع من تفرّغ لعلوم القرآن.<br>لكل مشارك فرع واحد: التجويد أو الحفظ. وفي كل فرع شقّ للذكور وشقّ للإناث، ولجنة تحكيم الإناث كلها نساء.</div></div>
 
 <section class="dates" id="dates"><div class="wrap">
   <h2 class="rv">المواعيد</h2>
@@ -298,7 +298,8 @@ fieldset+fieldset{margin-top:34px;padding-top:30px}.pick{gap:12px}.pick>.opt>spa
       <div class="f"><label for="city">المدينة</label><input id="city" name="city" maxlength="60"><div class="err"></div></div>
       <div class="f" role="radiogroup" aria-labelledby="secl"><div class="lab" id="secl">الشقّ</div><div class="pill"><label class="opt"><input type="radio" name="section" value="m"><span>ذكور</span></label><label class="opt"><input type="radio" name="section" value="f"><span>إناث</span></label></div><div class="err" id="e-section"></div></div>
     </div>
-      <p class="call"><b>التحقق بمكالمة فيديو</b>يوم تسجيلك أو في اليوم الذي يليه، يراسلك المنظمون على رقم الواتساب هذا لتتفقوا على وقت المكالمة. تُظهر لهم بطاقتك الوطنية وشهادتك المدرسية في المكالمة فقط، ولا تُسجَّل المكالمة. لا ترسل أي وثيقة.</p>
+      <p class="call"><b>التحقق بمكالمة فيديو</b>يوم تسجيلك أو في اليوم الذي يليه، يراسلك المنظمون على رقم الواتساب هذا لتتفقوا على وقت المكالمة. تُظهر لهم بطاقتك الوطنية وشهادتك المدرسية في المكالمة فقط، ولا تُسجَّل المكالمة. لا ترسل أي وثيقة. لا يصل الفيديو إلى اللجنة إلا بعد هذا التحقق.</p>
+      <p class="call" hidden><b>التحقق بمكالمة فيديو</b>يوم تسجيلكِ أو في اليوم الذي يليه، تراسلكِ امرأة من المنظمين على رقم الواتساب هذا لتتفقا على وقت المكالمة. تُظهرين لها بطاقتكِ الوطنية وشهادتكِ المدرسية في المكالمة فقط، ولا تُسجَّل المكالمة. لا ترسلي أي وثيقة. لا يصل الفيديو إلى اللجنة إلا بعد هذا التحقق، ولجنة تحكيم الإناث كلها نساء.</p>
     </fieldset>
     <fieldset><legend>الفرع</legend>
       <p class="hint">اختر فرعًا واحدًا، ولا يمكن الجمع بين الفرعين.</p>
@@ -539,6 +540,7 @@ const joinGroup = async (ref) => {
   const a = document.createElement('a'); a.className = 'btn join'; a.textContent = 'انضم إلى مجموعة فرعك على واتساب'; a.href = u; a.target = '_blank'; a.rel = 'noopener'; $('#acts').prepend(a);
   $('#upP').textContent += ' المواعيد والتعليمات تصلك في مجموعة فرعك على واتساب، ورابطها أيضًا في رسالة التأكيد.';
 };
+document.querySelectorAll('[name=section]').forEach((x) => x.addEventListener('change', () => document.querySelectorAll('.call').forEach((c, i) => { c.hidden = (F.section.value === 'f') !== !!i; })));
 const send = async () => {
   const p = picked(), warn = (e) => e.preventDefault(); let lock;
   up.classList.add('on'); up.classList.remove('ok'); upSvg.classList.add('bare'); document.body.style.overflow = 'hidden'; acts(); if (!job) pct(0); tell('جارٍ التحضير', 'لحظة من فضلك.'); $('#upT').focus();
@@ -553,7 +555,7 @@ const send = async () => {
       ref = job.ref; job = null;
     }
     pct(1); await wait(700); up.classList.add('ok'); upSvg.classList.remove('bare'); $('#pc').textContent = '✓'; $('#ref').textContent = ref;
-    tell(DEMO ? 'معاينة: هكذا يظهر النجاح' : trial ? 'نجحت التجربة، وصل الفيديو كاملًا' : 'وصلت مشاركتك كاملة', (mail === 'sent' ? 'أرسلنا تأكيدًا إلى بريدك، وقد تجده في الرسائل غير المرغوبة. ' : mail ? 'ستصلك رسالة تأكيد على بريدك. ' : '') + (trial ? 'هذه تجربة فقط. للمشاركة الرسمية سجّل ابتداءً من الجمعة 1 يناير.' : 'هذا رقم مشاركتك، احتفظ به. ' + 'سيراسلك المنظمون على واتساب اليوم أو غدًا لتتفقوا على وقت مكالمة فيديو قصيرة، للتحقق من هويتك ومن أنك طالب(ة). لا ترسل أي وثيقة. ' + (p.includes('hifz') ? 'من يجتاز الفرز الأول نراسله لاختبار مباشر عبر الإنترنت بين 17 و21 يناير. ' : '') + 'يُعلن المتأهلون إلى النهائي يوم الخميس 28 يناير.'));
+    tell(DEMO ? 'معاينة: هكذا يظهر النجاح' : trial ? 'نجحت التجربة، وصل الفيديو كاملًا' : 'وصلت مشاركتك كاملة', (mail === 'sent' ? 'أرسلنا تأكيدًا إلى بريدك، وقد تجده في الرسائل غير المرغوبة. ' : mail ? 'ستصلك رسالة تأكيد على بريدك. ' : '') + (trial ? 'هذه تجربة فقط. للمشاركة الرسمية سجّل ابتداءً من الجمعة 1 يناير.' : 'هذا رقم مشاركتك، احتفظ به. ' + (F.section.value === 'f' ? 'ستراسلكِ امرأة من المنظمين على واتساب اليوم أو غدًا لتتفقا' : 'سيراسلك المنظمون على واتساب اليوم أو غدًا لتتفقوا') + ' على وقت مكالمة فيديو قصيرة، للتحقق من هويتك ومن أنك طالب(ة). لا ترسل أي وثيقة. ' + (p.includes('hifz') ? 'من يجتاز الفرز الأول نراسله لاختبار مباشر عبر الإنترنت بين 17 و21 يناير. ' : '') + 'يُعلن المتأهلون إلى النهائي يوم الخميس 28 يناير.'));
     acts(['نسخ الرقم', (e) => navigator.clipboard?.writeText(ref).then(() => { e.target.textContent = 'نُسخ الرقم'; }, () => {})], ['إغلاق', shut]);
     if (DEMO || mail) joinGroup(ref);
     if (!DEMO) { form.reset(); for (const b in files) delete files[b]; sync(); }
