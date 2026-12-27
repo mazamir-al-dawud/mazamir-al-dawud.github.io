@@ -131,7 +131,7 @@ legend{font:700 27px/1.4 var(--k);padding:0;margin-bottom:18px;float:right;width
 .pill .opt span{display:grid;place-items:center;min-height:52px;border:1.5px solid #8d9470;border-radius:12px;font-weight:600;transition:background .2s}
 .opt>input:checked+span{background:var(--leaf);border-color:var(--leaf)}
 .opt>input:focus-visible+span{outline:3px solid var(--sun2);outline-offset:3px}
-.hint{margin-bottom:16px}
+.hint{margin-bottom:16px}.call{margin-top:26px;padding:16px 18px;border-radius:16px;background:#f3f6e4;font-size:16px}.call b{display:block;font-size:18px}
 .pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .pick>.opt>span{display:block;height:100%;padding:18px 24px 20px;border:1.5px solid #8d9470;border-radius:20px;transition:background .25s}
 .pick b{display:block;font:700 34px/1.4 var(--k)}
@@ -298,6 +298,7 @@ fieldset+fieldset{margin-top:34px;padding-top:30px}.pick{gap:12px}.pick>.opt>spa
       <div class="f"><label for="city">المدينة</label><input id="city" name="city" maxlength="60"><div class="err"></div></div>
       <div class="f" role="radiogroup" aria-labelledby="secl"><div class="lab" id="secl">الشقّ</div><div class="pill"><label class="opt"><input type="radio" name="section" value="m"><span>ذكور</span></label><label class="opt"><input type="radio" name="section" value="f"><span>إناث</span></label></div><div class="err" id="e-section"></div></div>
     </div>
+      <p class="call"><b>التحقق بمكالمة فيديو</b>إذا اجتزت الفرز الأول، يتصل بك المنظمون على رقم الواتساب هذا قبل 28 يناير. تُظهر لهم بطاقتك الوطنية وشهادتك المدرسية في المكالمة فقط، ولا تُسجَّل المكالمة. لا ترسل أي وثيقة.</p>
     </fieldset>
     <fieldset><legend>الفرع</legend>
       <p class="hint">اختر فرعًا واحدًا، ولا يمكن الجمع بين الفرعين.</p>
@@ -552,7 +553,7 @@ const send = async () => {
       ref = job.ref; job = null;
     }
     pct(1); await wait(700); up.classList.add('ok'); upSvg.classList.remove('bare'); $('#pc').textContent = '✓'; $('#ref').textContent = ref;
-    tell(DEMO ? 'معاينة: هكذا يظهر النجاح' : trial ? 'نجحت التجربة، وصل الفيديو كاملًا' : 'وصلت مشاركتك كاملة', (mail === 'sent' ? 'أرسلنا تأكيدًا إلى بريدك، وقد تجده في الرسائل غير المرغوبة. ' : mail ? 'ستصلك رسالة تأكيد على بريدك. ' : '') + (trial ? 'هذه تجربة فقط. للمشاركة الرسمية سجّل ابتداءً من الجمعة 1 يناير.' : 'هذا رقم مشاركتك، احتفظ به. ' + (p.includes('hifz') ? 'من يجتاز الفرز الأول نراسله لاختبار مباشر عبر الإنترنت بين 17 و21 يناير. ' : '') + 'يُعلن المتأهلون إلى النهائي يوم الخميس 28 يناير.'));
+    tell(DEMO ? 'معاينة: هكذا يظهر النجاح' : trial ? 'نجحت التجربة، وصل الفيديو كاملًا' : 'وصلت مشاركتك كاملة', (mail === 'sent' ? 'أرسلنا تأكيدًا إلى بريدك، وقد تجده في الرسائل غير المرغوبة. ' : mail ? 'ستصلك رسالة تأكيد على بريدك. ' : '') + (trial ? 'هذه تجربة فقط. للمشاركة الرسمية سجّل ابتداءً من الجمعة 1 يناير.' : 'هذا رقم مشاركتك، احتفظ به. ' + (p.includes('hifz') ? 'من يجتاز الفرز الأول نراسله لاختبار مباشر عبر الإنترنت بين 17 و21 يناير. ' : '') + 'وإذا اجتزت الفرز الأول، انتظر مكالمة فيديو من المنظمين على رقمك في واتساب للتحقق من هويتك ومن أنك طالب(ة). لا ترسل أي وثيقة. يُعلن المتأهلون إلى النهائي يوم الخميس 28 يناير.'));
     acts(['نسخ الرقم', (e) => navigator.clipboard?.writeText(ref).then(() => { e.target.textContent = 'نُسخ الرقم'; }, () => {})], ['إغلاق', shut]);
     if (DEMO || mail) joinGroup(ref);
     if (!DEMO) { form.reset(); for (const b in files) delete files[b]; sync(); }
